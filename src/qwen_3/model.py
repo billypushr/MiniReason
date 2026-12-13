@@ -3,6 +3,7 @@ from torch import nn
 
 # Internals
 from qwen_3.config import Config
+from src.qwen_3.blocks import TransformerBlock
 
 
 class Qwen3Model(nn.Module):
@@ -19,4 +20,8 @@ class Qwen3Model(nn.Module):
             dtype = config.data_type
         )
 
-        self.transformer_blocks = ...
+        self.transformer_blocks = nn.ModuleList(
+            [
+                TransformerBlock(config) for _ in range(config.number_of_layers)
+            ]
+        )
