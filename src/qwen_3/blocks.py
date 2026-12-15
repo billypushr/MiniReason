@@ -322,3 +322,22 @@ class TransformerBlock(nn.Module):
         x = x + shortcut
 
         return x, next_cache
+
+
+    def __call__(
+        self,
+        x: torch.Tensor,
+        mask: torch.Tensor,
+        sin: torch.Tensor,
+        cos: torch.Tensor,
+        starting_position: StrictInt = 0,
+        cache = None
+    ):
+        return self.forward(
+            x = x, 
+            mask = mask,
+            sin = sin,
+            cos = cos,
+            starting_position = starting_position,
+            cache = cache
+        )
