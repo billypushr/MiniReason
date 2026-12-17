@@ -1,10 +1,9 @@
 # Externals
 import torch
-from pydantic import StrictInt
+from pydantic import StrictBool, StrictInt
 from torch import nn
 
 # Internals
-from qwen_3.config import Config
 from src.qwen_3.rope import apply_rope
 
 
@@ -21,7 +20,7 @@ class GroupedQueryAttention(nn.Module):
         number_of_heads: StrictInt,
         number_of_kv_groups: StrictInt,
         head_dimension: StrictInt | None = None,
-        qk_norm: bool = False,
+        qk_norm: StrictBool = False,
         data_type: torch.dtype | None = None,
     ) -> None:
         super().__init__()
@@ -70,7 +69,7 @@ class GroupedQueryAttention(nn.Module):
         self,
         in_dimension: StrictInt,
         data_type: torch.dtype | None = None,
-        bias: bool = False
+        bias: StrictBool = False
     ) -> None:
         self.query_weights = nn.Linear(
             in_dimension,
@@ -103,7 +102,7 @@ class GroupedQueryAttention(nn.Module):
 
     def setup_qk_norm(
         self,
-        qk_norm: bool,
+        qk_norm: StrictBool,
         eps = 1e-6
     ):
         if qk_norm:
@@ -224,120 +223,3 @@ class GroupedQueryAttention(nn.Module):
         )
 
 
-class FeedForward(nn.Module):
-    def __init__(
-        self,
-        embedding_dimension: StrictInt,
-        hidden_dimension: StrictInt,
-        data_type: torch.dtype,
-        bias: bool = False
-    ) -> None:
-        super().__init__()
-        self.fc1 = nn.Linear(
-            in_features = embedding_dimension,
-            out_features = hidden_dimension,
-            dtype = data_type,
-            bias = bias
-        )
-        self.fc2 = nn.Linear(
-            in_features = embedding_dimension,
-            out_features = hidden_dimension,
-            dtype = data_type,
-            bias = bias
-        )
-        self.fc3 = nn.Linear(
-            in_features = hidden_dimension,
-            out_features = embedding_dimension,
-            dtype = data_type,
-            bias = bias
-        )
-
-    def forward(
-        self,
-        input: torch.Tensor
-    ) -> torch.Tensor:
-        # weird implementation of FeedForward, it was new to be honest.
-        fc1_output: torch.Tensor = self.fc1(input)
-        fc2_output: torch.Tensor = self.fc2(input)
-        intermediate_output: torch.Tensor = nn.functional.silu(fc1_output) * fc2_output
-        return self.fc3(intermediate_output)
-
-
-class TransformerBlock(nn.Module):
-    def __init__(
-        self,
-        config: Config
-    ) -> None:
-        super().__init__()
-
-        self.attention = GroupedQueryAttention(
-            in_dimension = config.embedding_dimension,
-            number_of_heads = config.number_of_heads,
-            head_dimension = config.head_dimension,
-            number_of_kv_groups = config.number_of_kv_groups,
-            qk_norm = config.qk_norm,
-            data_type = config.data_type
-        )
-        self.feedforward = FeedForward(
-            embedding_dimension = config.embedding_dimension,
-            hidden_dimension = config.hidden_dimension,
-            data_type = config.data_type
-        )
-        self.norm1 = nn.RMSNorm(
-            normalized_shape = config.embedding_dimension,
-            eps = 1e-6 
-            # TODO: this number is hardcoded everywhere, extract to config
-            # later...
-        )
-        self.norm2 = nn.RMSNorm(
-            normalized_shape = config.embedding_dimension,
-            eps = 1e-6 
-        )
-
-    def forward(
-        self,
-        x: torch.Tensor,
-        mask: torch.Tensor,
-        sin: torch.Tensor,
-        cos: torch.Tensor,
-        starting_position: StrictInt = 0,
-        cache = None
-    ):
-        # shortcut connection for attention block
-        shortcut = x
-        x = self.norm1(x)
-        x, next_cache = self.attention(
-            input = x,
-            mask = mask,
-            sin = sin,
-            cos = cos,
-            starting_position = starting_position,
-            cache = cache
-        )
-        x = x + shortcut # add the original input back
-
-        shortcut = x
-        x = self.norm2(x)
-        x = self.feedforward(x)
-        x = x + shortcut
-
-        return x, next_cache
-
-
-    def __call__(
-        self,
-        x: torch.Tensor,
-        mask: torch.Tensor,
-        sin: torch.Tensor,
-        cos: torch.Tensor,
-        starting_position: StrictInt = 0,
-        cache = None
-    ):
-        return self.forward(
-            x = x, 
-            mask = mask,
-            sin = sin,
-            cos = cos,
-            starting_position = starting_position,
-            cache = cache
-        )

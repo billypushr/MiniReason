@@ -4,7 +4,7 @@ from torch import nn
 
 # Internals
 from qwen_3.config import Config
-from src.qwen_3.blocks import TransformerBlock
+from src.qwen_3.blocks.transformer import TransformerBlock
 from src.qwen_3.rope import compute_rope_parameters
 
 
