@@ -4,6 +4,7 @@ from pydantic import StrictBool, StrictInt
 from torch import nn
 
 # Internals
+from src.qwen_3.blocks.rms_norm import RMSNorm
 from src.qwen_3.rope import apply_rope
 
 
@@ -106,12 +107,12 @@ class GroupedQueryAttention(nn.Module):
         eps = 1e-6
     ):
         if qk_norm:
-            self.q_norm = nn.RMSNorm(
-                self.head_dimension,
+            self.q_norm = RMSNorm(
+                embedding_dimension = self.head_dimension,
                 eps = eps
             )
-            self.k_norm = nn.RMSNorm(
-                self.head_dimension,
+            self.k_norm = RMSNorm(
+                embedding_dimension = self.head_dimension,
                 eps = eps
             )
         else:

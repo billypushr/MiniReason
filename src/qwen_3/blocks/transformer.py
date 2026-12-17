@@ -6,6 +6,7 @@ from torch import nn
 # Internals
 from qwen_3.blocks.feedforward import FeedForward
 from qwen_3.blocks.gqa import GroupedQueryAttention
+from qwen_3.blocks.rms_norm import RMSNorm
 from qwen_3.config import Config
 
 
@@ -29,14 +30,14 @@ class TransformerBlock(nn.Module):
             hidden_dimension = config.hidden_dimension,
             data_type = config.data_type
         )
-        self.norm1 = nn.RMSNorm(
-            normalized_shape = config.embedding_dimension,
+        self.norm1 = RMSNorm(
+            embedding_dimension = config.embedding_dimension,
             eps = 1e-6 
             # TODO: this number is hardcoded everywhere, extract to config
             # later...
         )
-        self.norm2 = nn.RMSNorm(
-            normalized_shape = config.embedding_dimension,
+        self.norm2 = RMSNorm(
+            embedding_dimension = config.embedding_dimension,
             eps = 1e-6 
         )
 
