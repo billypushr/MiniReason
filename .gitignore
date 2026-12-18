@@ -9,3 +9,6 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Model weights should not be pushed (massive)
+weights/

@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "requests>=2.34.2",
     "tokenizers>=1.0.0",
@@ -23,3 +24,7 @@ build-backend = "uv_build"
 
 [tool.uv]
 package = false
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "src"

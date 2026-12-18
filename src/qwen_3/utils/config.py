@@ -18,3 +18,5 @@ class Config(BaseModel):
     number_of_kv_groups: StrictInt = 8
     rope_base: StrictFloat = 1_000_000.0 # The base in RoPE's "theta"
     data_type: torch.dtype = torch.bfloat16
+    class Config:
+        arbitrary_types_allowed=True

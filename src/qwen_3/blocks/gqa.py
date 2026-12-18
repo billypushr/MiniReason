@@ -72,7 +72,7 @@ class GroupedQueryAttention(nn.Module):
         data_type: torch.dtype | None = None,
         bias: StrictBool = False
     ) -> None:
-        self.query_weights = nn.Linear(
+        self.W_query = nn.Linear(
             in_dimension,
             self.output_dimension,
             bias = bias,
@@ -81,19 +81,19 @@ class GroupedQueryAttention(nn.Module):
         # grouped query attention groups queries and lets queries
         # in the same group use the same key & values to lower the 
         # memory usage bandwidth & throughput.
-        self.key_weights = nn.Linear(
+        self.W_key = nn.Linear(
             in_dimension,
             self.number_of_kv_groups * self.head_dimension,
             bias = bias,
             dtype = data_type
         )
-        self.values_weights = nn.Linear(
+        self.W_value = nn.Linear(
             in_dimension,
             self.number_of_kv_groups * self.head_dimension,
             bias = bias,
             dtype = data_type
         )
-        self.output_projection = nn.Linear(
+        self.out_proj = nn.Linear(
             self.output_dimension,
             in_dimension,
             bias = bias,
@@ -131,11 +131,11 @@ class GroupedQueryAttention(nn.Module):
         batch_size, number_of_tokens, _ = input.shape
 
         # Apply projection
-        queries: torch.Tensor = self.query_weights(input) 
+        queries: torch.Tensor = self.W_query(input) 
         # ^___ (b, number_of_tokens, number_of_heads * head_dimension)
-        keys = self.key_weights(input)
+        keys = self.W_key(input)
         # ^___ (b, number_of_tokens, number_of_kv_groups * head_dimension)
-        values = self.values_weights(input)
+        values = self.W_value(input)
         # ^___ (b, number_of_tokens, number_of_kv_groups * head_dimension)
 
         # Reshape 
@@ -202,7 +202,7 @@ class GroupedQueryAttention(nn.Module):
         context = (attention_weights @ values).transpose(1, 2).reshape(
             batch_size, number_of_tokens, self.output_dimension
         )
-        return self.output_projection(context), next_cache
+        return self.out_proj(context), next_cache
 
 
     def __call__(

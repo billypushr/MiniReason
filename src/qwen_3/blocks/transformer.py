@@ -17,7 +17,7 @@ class TransformerBlock(nn.Module):
     ) -> None:
         super().__init__()
 
-        self.attention = GroupedQueryAttention(
+        self.att = GroupedQueryAttention(
             in_dimension = config.embedding_dimension,
             number_of_heads = config.number_of_heads,
             head_dimension = config.head_dimension,
@@ -25,7 +25,7 @@ class TransformerBlock(nn.Module):
             qk_norm = config.qk_norm,
             data_type = config.data_type
         )
-        self.feedforward = FeedForward(
+        self.ff = FeedForward(
             embedding_dimension = config.embedding_dimension,
             hidden_dimension = config.hidden_dimension,
             data_type = config.data_type
@@ -53,7 +53,7 @@ class TransformerBlock(nn.Module):
         # shortcut connection for attention block
         shortcut = x
         x = self.norm1(x)
-        x, next_cache = self.attention(
+        x, next_cache = self.att(
             input = x,
             mask = mask,
             sin = sin,
@@ -65,7 +65,7 @@ class TransformerBlock(nn.Module):
 
         shortcut = x
         x = self.norm2(x)
-        x = self.feedforward(x)
+        x = self.ff(x)
         x = x + shortcut
 
         return x, next_cache

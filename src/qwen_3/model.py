@@ -17,13 +17,13 @@ class Qwen3Model(nn.Module):
         super().__init__()
 
         # Model parameters
-        self.token_embedding = nn.Embedding(
+        self.tok_emb = nn.Embedding(
             num_embeddings = config.vocabulary_size,
             embedding_dim = config.embedding_dimension,
             dtype = config.data_type
         )
 
-        self.transformer_blocks = nn.ModuleList(
+        self.trf_blocks = nn.ModuleList(
             [
                 TransformerBlock(config) for _ in range(config.number_of_layers)
             ]
@@ -33,7 +33,7 @@ class Qwen3Model(nn.Module):
             embedding_dimension = config.embedding_dimension
         )
 
-        self.output_head = nn.Linear(
+        self.out_head = nn.Linear(
             config.embedding_dimension,
             config.vocabulary_size,
             bias = False, # TODO: extract later
@@ -63,7 +63,7 @@ class Qwen3Model(nn.Module):
         cache = None
     ):
         # Forward pass
-        token_embeddings = self.token_embedding(input)
+        token_embeddings = self.tok_emb(input)
         x = token_embeddings
 
         number_of_tokens = x.shape[1]
@@ -108,7 +108,7 @@ class Qwen3Model(nn.Module):
         # attn_scores of shape (batch, num_heads, num_tokens, total_key_tokens).
         mask = mask[None, None, :, :]  # broadcast mask
 
-        for index, block in enumerate(self.transformer_blocks):
+        for index, block in enumerate(self.trf_blocks):
             block_cache = cache.get(index) if cache else None
             x, new_block_cache = block(
                 x, mask, self.sin, self.cos,
@@ -120,7 +120,7 @@ class Qwen3Model(nn.Module):
                 cache.update(index, new_block_cache)
 
         x = self.final_norm(x)
-        logits = self.output_head(x.to(self.config.data_type))
+        logits = self.out_head(x.to(self.config.data_type))
 
         return logits
 

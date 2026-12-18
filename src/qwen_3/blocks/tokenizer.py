@@ -2,9 +2,8 @@
 import re
 from pathlib import Path
 
-from pydantic import StrictBool, StrictStr, StrictInt
+from pydantic import StrictBool, StrictInt, StrictStr
 from tokenizers import Tokenizer
-
 
 SPECIALS = [
     '<|endoftext|>',
@@ -20,7 +19,7 @@ SPECIALS = [
 class Qwen3Tokenizer:
     def __init__(
         self,
-        tokenizer_file_path: StrictStr = 'tokenizer_base.json',
+        tokenizer_path: Path = Path('tokenizer_base.json'),
         apply_chat_template: StrictBool = False,
         add_generation_prompt: StrictBool = False,
         add_thinking: StrictBool = False,
@@ -32,10 +31,9 @@ class Qwen3Tokenizer:
         self.add_generation_prompt = add_generation_prompt
         self.add_thinking = add_thinking
 
-        tokenizer_path = Path(tokenizer_file_path)
         if not tokenizer_path.is_file():
             raise FileNotFoundError(
-                f'Tokenizer file {tokenizer_file_path} not found. '
+                f'Tokenizer file {tokenizer_path.name} not found. '
                 "Please ensure it's available"
             )
 
