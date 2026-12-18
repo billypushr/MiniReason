@@ -7,7 +7,7 @@ from torch import nn
 from qwen_3.blocks.feedforward import FeedForward
 from qwen_3.blocks.gqa import GroupedQueryAttention
 from qwen_3.blocks.rms_norm import RMSNorm
-from qwen_3.config import Config
+from qwen_3.utils.config import Config
 
 
 class TransformerBlock(nn.Module):

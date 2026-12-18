@@ -3,10 +3,10 @@ import torch
 from torch import nn
 
 # Internals
-from qwen_3.config import Config
+from qwen_3.utils.config import Config
 from src.qwen_3.blocks.rms_norm import RMSNorm
+from src.qwen_3.blocks.rope import compute_rope_parameters
 from src.qwen_3.blocks.transformer import TransformerBlock
-from src.qwen_3.rope import compute_rope_parameters
 
 
 class Qwen3Model(nn.Module):
