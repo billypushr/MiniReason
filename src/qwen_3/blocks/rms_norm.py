@@ -5,6 +5,7 @@ from torch import nn
 
 
 class RMSNorm(nn.Module):
+
     def __init__(
         self,
         embedding_dimension: StrictInt,
@@ -20,10 +21,7 @@ class RMSNorm(nn.Module):
             torch.zeros(embedding_dimension)
         ) if bias else None
 
-    def forward(
-        self,
-        x: torch.Tensor
-    ):
+    def forward(self, x: torch.Tensor):
         input_dtype = x.dtype
 
         if self.qwen3_compatible:

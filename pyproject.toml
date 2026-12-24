@@ -15,6 +15,13 @@ dependencies = [
     "torch>=2.15.0",
 ]
 
+[dependency-groups]
+dev = [
+  "pre-commit>=4.6.2",           # git hooks
+  "ruff>=0.16.9",                # linter
+  "yapf>=0.43.0",                # formatter
+]
+
 [project.scripts]
 mini-reason = "mini_reason:main"
 
@@ -28,3 +35,31 @@ package = false
 [tool.uv.build-backend]
 module-root = ""
 module-name = "src"
+
+## Linting Stuff
+
+[tool.ruff]
+line-length = 79
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+extend-select = ["E501", "Q", "S"]
+ignore = ["E712", "S101", "S105"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "single"
+multiline-quotes = "single"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.yapf]
+based_on_style = "pep8"
+column_limit = 79
+spaces_around_default_or_named_assign = true
+dedent_closing_brackets = true
+split_before_first_argument = true
+split_all_comma_separated_values = true
+allow_split_before_dict_value = false
+each_dict_entry_on_separate_line = true

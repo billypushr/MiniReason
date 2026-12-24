@@ -51,7 +51,4 @@ def stream_model(
         yield next_token
 
         if not enable_kv_caching:
-            token_ids = torch.cat(
-                [token_ids, next_token],
-                dim = 1
-            )
+            token_ids = torch.cat([token_ids, next_token], dim = 1)

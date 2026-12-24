@@ -7,16 +7,24 @@ from tokenizers import Tokenizer
 
 SPECIALS = [
     '<|endoftext|>',
-    '<|im_start|>', '<|im_end|>',
-    '<|object_ref_start|>', '<|object_ref_end|>',
-    '<|box_start|>', '<|box_end|>',
-    '<|quad_start|>', '<|quad_end|>',
-    '<|vision_start|>', '<|vision_end|>',
-    '<|vision_pad|>', '<|image_pad|>', '<|video_pad|>',
+    '<|im_start|>',
+    '<|im_end|>',
+    '<|object_ref_start|>',
+    '<|object_ref_end|>',
+    '<|box_start|>',
+    '<|box_end|>',
+    '<|quad_start|>',
+    '<|quad_end|>',
+    '<|vision_start|>',
+    '<|vision_end|>',
+    '<|vision_pad|>',
+    '<|image_pad|>',
+    '<|video_pad|>',
 ]
 
 
 class Qwen3Tokenizer:
+
     def __init__(
         self,
         tokenizer_path: Path = Path('tokenizer_base.json'),
@@ -40,7 +48,8 @@ class Qwen3Tokenizer:
         tokenizer = Tokenizer.from_file(str(tokenizer_path))
         self.tokenizer = tokenizer.compile()
         self.special_to_id = {
-            t: self.tokenizer.token_to_id(t) for t in self.specials
+            t: self.tokenizer.token_to_id(t)
+            for t in self.specials
         }
 
         self.pad_token = '<|endoftext|>'
@@ -53,24 +62,20 @@ class Qwen3Tokenizer:
             self.eos_token = '<|im_end|>'
         self.eos_token_id = self.special_to_id.get(self.eos_token)
 
-
     def wrap_chat(
         self,
         user_message: StrictStr,
     ):
         string = f'<|im_start|>user\n{user_message}<|im_end|>\n'
         if self.add_generation_prompt:
-            string += "<|im_start|>assistant"
+            string += '<|im_start|>assistant'
             if self.add_thinking:
                 string += '\n<think>\n\n</think>\n\n'
         return string
 
-
-    def encode(
-        self,
-        prompt: StrictStr,
-        chat_wrapped = None
-    ) -> list[StrictInt | None]:
+    def encode(self,
+               prompt: StrictStr,
+               chat_wrapped = None) -> list[StrictInt | None]:
         if chat_wrapped is None:
             chat_wrapped = self.apply_chat_template
 
@@ -89,11 +94,5 @@ class Qwen3Tokenizer:
                 ids.extend(self.tokenizer.encode(part).ids)
         return ids
 
-    def decode(
-        self,
-        token_ids: list[StrictInt]
-    ):
-        return self.tokenizer.decode(
-            token_ids,
-            skip_special_tokens = False
-        )
+    def decode(self, token_ids: list[StrictInt]):
+        return self.tokenizer.decode(token_ids, skip_special_tokens = False)

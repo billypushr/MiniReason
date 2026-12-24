@@ -11,6 +11,7 @@ from src.qwen_3.blocks.transformer import TransformerBlock
 
 
 class Qwen3Model(nn.Module):
+
     def __init__(
         self,
         config: Config,
@@ -25,9 +26,7 @@ class Qwen3Model(nn.Module):
         )
 
         self.trf_blocks = nn.ModuleList(
-            [
-                TransformerBlock(config) for _ in range(config.number_of_layers)
-            ]
+            [TransformerBlock(config) for _ in range(config.number_of_layers)]
         )
 
         self.final_norm = RMSNorm(
@@ -47,22 +46,13 @@ class Qwen3Model(nn.Module):
             context_length = config.context_length
         )
 
-        self.register_buffer(
-            'cos', cos, persistent = False
-        )
-        self.register_buffer(
-            'sin', sin, persistent = False
-        )
+        self.register_buffer('cos', cos, persistent = False)
+        self.register_buffer('sin', sin, persistent = False)
 
         self.config = config
-        self.current_position = 0 # Track current position in KV Cache
+        self.current_position = 0  # Track current position in KV Cache
 
-
-    def forward(
-        self,
-        input: torch.Tensor,
-        cache: KVCache | None = None
-    ):
+    def forward(self, input: torch.Tensor, cache: KVCache | None = None):
         # Forward pass
         token_embeddings = self.tok_emb(input)
         x = token_embeddings
@@ -99,14 +89,15 @@ class Qwen3Model(nn.Module):
                 diagonal = 1
             )
         # Prefill (no cache): mask starts as (num_tokens, num_tokens)
-        # Cached decoding: mask starts as (num_tokens, prev_k_number_tokens + num_tokens)
+        # Cached decoding: mask starts as
+        # (num_tokens, prev_k_number_tokens + num_tokens)
         #
         # We add two leading dimensions so the mask becomes
         # (1, 1, num_tokens, num_tokens) during prefill and
         # (1, 1, num_tokens, total_key_tokens) during cached decoding.
         # These extra dimensions let PyTorch broadcast the same mask
         # across all batches and attention heads when applying it to
-        # attn_scores of shape (batch, num_heads, num_tokens, total_key_tokens).
+        # attn_scores of shape (batch, num_heads, num_tokens, total_key_tokens)
         mask = mask[None, None, :, :]  # broadcast mask
 
         for index, block in enumerate(self.trf_blocks):
@@ -125,13 +116,8 @@ class Qwen3Model(nn.Module):
 
         return logits
 
-    def __call__(
-        self,
-        input: torch.Tensor,
-        cache: KVCache | None = None
-    ):
+    def __call__(self, input: torch.Tensor, cache: KVCache | None = None):
         return self.forward(input = input, cache = cache)
-
 
     def reset_kv_cache(self):
         self.current_position = 0

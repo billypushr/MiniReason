@@ -5,6 +5,7 @@ from torch import nn
 
 
 class FeedForward(nn.Module):
+
     def __init__(
         self,
         embedding_dimension: StrictInt,
@@ -32,14 +33,11 @@ class FeedForward(nn.Module):
             bias = bias
         )
 
-    def forward(
-        self,
-        input: torch.Tensor
-    ) -> torch.Tensor:
+    def forward(self, input: torch.Tensor) -> torch.Tensor:
         # weird implementation of FeedForward, it was new to be honest.
         fc1_output: torch.Tensor = self.fc1(input)
         fc2_output: torch.Tensor = self.fc2(input)
-        intermediate_output: torch.Tensor = nn.functional.silu(fc1_output) * fc2_output
+        intermediate_output: torch.Tensor = nn.functional.silu(
+            fc1_output
+        ) * fc2_output
         return self.fc3(intermediate_output)
-
-

@@ -3,10 +3,8 @@ from pydantic import StrictInt
 
 
 class KVCache:
-    def __init__(
-        self,
-        n_layers: StrictInt
-    ) -> None:
+
+    def __init__(self, n_layers: StrictInt) -> None:
         self.cache = [None] * n_layers
 
     def get(

@@ -10,14 +10,9 @@ from qwen_3.utils.config import Config
 from src.qwen_3.blocks.kv_cache import KVCache
 
 
-def load_model(
-    model_file: Path,
-    device: torch.device
-) -> Qwen3Model:
+def load_model(model_file: Path, device: torch.device) -> Qwen3Model:
     model = Qwen3Model(config = Config())
-    model.load_state_dict(
-        state_dict = torch.load(f = model_file)
-    )
+    model.load_state_dict(state_dict = torch.load(f = model_file))
     return model.to(device)
 
 
@@ -43,22 +38,20 @@ def run_inference(
             output = model(
                 input = token_ids,
                 #   ______^
-                # With KV Cache enabled, in the first round we give model the 
+                # With KV Cache enabled, in the first round we give model the
                 # whole input.
                 cache = cache
-            )[:, -1] # <- Scores of the last token
+            )[:,
+              -1]  # <- Scores of the last token
         else:
             output = model(
                 input = next_token,
                 #   ______^
-                # After that we just use the next token for the input and the 
+                # After that we just use the next token for the input and the
                 # rest is already stored inside the kv cache.
                 cache = cache
                 #   ______^
-            )[:, -1]
+            )[:,
+              -1]
 
-    return torch.argmax(
-        input = output,
-        dim = -1,
-        keepdim = True
-    )
+    return torch.argmax(input = output, dim = -1, keepdim = True)

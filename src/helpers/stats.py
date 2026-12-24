@@ -27,7 +27,7 @@ def generate_stats(
         torch.cuda.synchronize()
 
         max_mem_bytes = torch.cuda.max_memory_allocated()
-        max_mem_gb = max_mem_bytes / (1024 ** 3)
+        max_mem_gb = max_mem_bytes / (1024**3)
     else:
         max_mem_gb = None
 

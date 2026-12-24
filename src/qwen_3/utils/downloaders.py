@@ -22,8 +22,9 @@ REPO = 'rasbt/qwen3-from-scratch'
 HF_FMT = 'https://huggingface.co/{repo}/resolve/main/{file}'
 BACKUP_ROOT = (
     'https://f001.backblazeb2.com/file/'
-        'reasoning-from-scratch/qwen3-0.6B'
+    'reasoning-from-scratch/qwen3-0.6B'
 )
+
 
 def _download_error_message(
     filename,
@@ -47,33 +48,26 @@ def _download_error_message(
         )
 
     cert_or_proxy_issue = any(
-        isinstance(err, (
-            requests.exceptions.ProxyError,
-            requests.exceptions.SSLError
-        ))
-        for err in (primary_error, backup_error)
-        if err is not None
+        isinstance(
+            err,
+            (requests.exceptions.ProxyError,
+             requests.exceptions.SSLError)
+        ) for err in (primary_error, backup_error) if err is not None
     )
     if not cert_or_proxy_issue:
         lowered = ' '.join(
-            str(err).lower() for err in (
-                primary_error,
-                backup_error
-            ) if err is not None
+            str(err).lower() for err in (primary_error, backup_error)
+            if err is not None
         )
         cert_or_proxy_issue = any(
-            keyword in lowered for keyword in (
-                'certificate',
-                'ssl',
-                'tls',
-                'proxy'
-            )
+            keyword in lowered
+            for keyword in ('certificate', 'ssl', 'tls', 'proxy')
         )
 
     if cert_or_proxy_issue:
         details.append(
-            'This can happen on work or school machines where a VPN, proxy, or '
-            'antivirus tool intercepts HTTPS certificates.'
+            'This can happen on work or school machines where a VPN, proxy, '
+            'or antivirus tool intercepts HTTPS certificates.'
         )
 
     details.append(
@@ -119,8 +113,8 @@ def download_file(
                             pct = downloaded * 100 // size_remote
                             sys.stdout.write(
                                 f'\r{filename}: {pct:3d}% '
-                                    f'({downloaded // (1024 * 1024)} MiB / '
-                                    f'{size_remote // (1024 * 1024)} MiB)'
+                                f'({downloaded // (1024 * 1024)} MiB / '
+                                f'{size_remote // (1024 * 1024)} MiB)'
                             )
                             sys.stdout.flush()
                 if size_remote:
@@ -137,7 +131,9 @@ def download_file(
     # Try backup URL if provided
     backup_error = None
     if backup_url:
-        print(f'Primary URL ({url}) failed.\nTrying backup URL ({backup_url})...')
+        print(
+            f'Primary URL ({url}) failed.\nTrying backup URL ({backup_url})...'
+        )
         success, backup_error = try_download(backup_url)
         if success:
             return dest
@@ -153,14 +149,13 @@ def download_file(
 
 
 def download_qwen3_small(
-    kind: Literal['base', 'reasoning'] = 'base',
+    kind: Literal['base',
+                  'reasoning'] = 'base',
     tokenizer_only: StrictBool = False,
     output_directory: StrictStr = '.'
 ):
     if kind not in FILES:
-        raise ValueError(
-            'kind must be either `base` or `reasoning`'
-        )
+        raise ValueError('kind must be either `base` or `reasoning`')
 
     targets = ['tokenizer'] if tokenizer_only else ['model', 'tokenizer']
 

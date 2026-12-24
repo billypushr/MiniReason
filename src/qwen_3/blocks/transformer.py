@@ -11,10 +11,8 @@ from qwen_3.utils.config import Config
 
 
 class TransformerBlock(nn.Module):
-    def __init__(
-        self,
-        config: Config
-    ) -> None:
+
+    def __init__(self, config: Config) -> None:
         super().__init__()
 
         self.att = GroupedQueryAttention(
@@ -32,13 +30,13 @@ class TransformerBlock(nn.Module):
         )
         self.norm1 = RMSNorm(
             embedding_dimension = config.embedding_dimension,
-            eps = 1e-6 
+            eps = 1e-6
             # TODO: this number is hardcoded everywhere, extract to config
             # later...
         )
         self.norm2 = RMSNorm(
             embedding_dimension = config.embedding_dimension,
-            eps = 1e-6 
+            eps = 1e-6
         )
 
     def forward(
@@ -61,7 +59,7 @@ class TransformerBlock(nn.Module):
             starting_position = starting_position,
             cache = cache
         )
-        x = x + shortcut # add the original input back
+        x = x + shortcut  # add the original input back
 
         shortcut = x
         x = self.norm2(x)
@@ -69,7 +67,6 @@ class TransformerBlock(nn.Module):
         x = x + shortcut
 
         return x, next_cache
-
 
     def __call__(
         self,
@@ -81,7 +78,7 @@ class TransformerBlock(nn.Module):
         cache = None
     ):
         return self.forward(
-            x = x, 
+            x = x,
             mask = mask,
             sin = sin,
             cos = cos,

@@ -39,9 +39,8 @@ class GroupedQueryAttention(nn.Module):
         )
         #   ^___ this function has sequential dependency to first function
         #   maybe fix later
-        
-        self.setup_qk_norm(qk_norm)
 
+        self.setup_qk_norm(qk_norm)
 
     def setup_parameters(
         self,
@@ -58,13 +57,12 @@ class GroupedQueryAttention(nn.Module):
         self.group_size = number_of_heads // number_of_kv_groups
 
         if head_dimension is None:
-            assert in_dimension % number_of_heads == 0, 'in_dimension must be ' \
-            'divisible by number of heads if not set!'
+            assert in_dimension % number_of_heads == 0, 'in_dimension must ' \
+            'be divisible by number of heads if not set!'
             head_dimension = in_dimension // number_of_heads
 
         self.head_dimension = head_dimension
         self.output_dimension = number_of_heads * head_dimension
-
 
     def setup_linear_layers(
         self,
@@ -79,7 +77,7 @@ class GroupedQueryAttention(nn.Module):
             dtype = data_type
         )
         # grouped query attention groups queries and lets queries
-        # in the same group use the same key & values to lower the 
+        # in the same group use the same key & values to lower the
         # memory usage bandwidth & throughput.
         self.W_key = nn.Linear(
             in_dimension,
@@ -100,12 +98,7 @@ class GroupedQueryAttention(nn.Module):
             dtype = data_type
         )
 
-
-    def setup_qk_norm(
-        self,
-        qk_norm: StrictBool,
-        eps = 1e-6
-    ):
+    def setup_qk_norm(self, qk_norm: StrictBool, eps = 1e-6):
         if qk_norm:
             self.q_norm = RMSNorm(
                 embedding_dimension = self.head_dimension,
@@ -117,7 +110,6 @@ class GroupedQueryAttention(nn.Module):
             )
         else:
             self.q_norm = self.k_norm = None
-
 
     def forward(
         self,
@@ -131,32 +123,35 @@ class GroupedQueryAttention(nn.Module):
         batch_size, number_of_tokens, _ = input.shape
 
         # Apply projection
-        queries: torch.Tensor = self.W_query(input) 
+        queries: torch.Tensor = self.W_query(input)
         # ^___ (b, number_of_tokens, number_of_heads * head_dimension)
         keys = self.W_key(input)
         # ^___ (b, number_of_tokens, number_of_kv_groups * head_dimension)
         values = self.W_value(input)
         # ^___ (b, number_of_tokens, number_of_kv_groups * head_dimension)
 
-        # Reshape 
+        # Reshape
         queries = queries.view(
             batch_size,
             number_of_tokens,
             self.number_of_heads,
             self.head_dimension
-        ).transpose(1, 2)
+        ).transpose(1,
+                    2)
         new_keys = keys.view(
             batch_size,
             number_of_tokens,
             self.number_of_kv_groups,
             self.head_dimension
-        ).transpose(1, 2)
+        ).transpose(1,
+                    2)
         new_values = values.view(
             batch_size,
             number_of_tokens,
             self.number_of_kv_groups,
             self.head_dimension
-        ).transpose(1, 2)
+        ).transpose(1,
+                    2)
 
         # Optional normalization
         if self.q_norm:
@@ -183,7 +178,7 @@ class GroupedQueryAttention(nn.Module):
             keys = torch.cat([previous_keys, new_keys], dim = 2)
             values = torch.cat([previous_values, new_values], dim = 2)
         else:
-            starting_position = 0 # reset RoPE
+            starting_position = 0  # reset RoPE
             keys, values = new_keys, new_values
         next_cache = (keys, values)
 
@@ -193,17 +188,19 @@ class GroupedQueryAttention(nn.Module):
 
         # Attention
         attention_scores = queries @ keys.transpose(2, 3)
-        attention_scores = attention_scores.masked_fill(mask, - torch.inf)
+        attention_scores = attention_scores.masked_fill(mask, -torch.inf)
         attention_weights = torch.softmax(
-            attention_scores / self.head_dimension ** 0.5,
+            attention_scores / self.head_dimension**0.5,
             dim = -1
         )
 
-        context = (attention_weights @ values).transpose(1, 2).reshape(
-            batch_size, number_of_tokens, self.output_dimension
-        )
+        context = (attention_weights @ values).transpose(
+            1,
+            2
+        ).reshape(batch_size,
+                  number_of_tokens,
+                  self.output_dimension)
         return self.out_proj(context), next_cache
-
 
     def __call__(
         self,
@@ -215,12 +212,10 @@ class GroupedQueryAttention(nn.Module):
         cache = None
     ):
         return self.forward(
-            input = input, 
+            input = input,
             mask = mask,
             sin = sin,
             cos = cos,
             starting_position = starting_position,
             cache = cache
         )
-
-

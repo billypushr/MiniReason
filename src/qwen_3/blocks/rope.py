@@ -1,7 +1,7 @@
 import torch
 from pydantic import StrictFloat, StrictInt
 
-# ==============================================================================
+# =============================================================================
 # RoPE implementation summary
 #
 #
@@ -50,7 +50,7 @@ from pydantic import StrictFloat, StrictInt
 #
 # Both layouts encode the same relative positions; the only difference is how
 # dimensions are paired.
-# ==============================================================================
+# =============================================================================
 
 
 def compute_rope_parameters(
@@ -63,17 +63,17 @@ def compute_rope_parameters(
 
     # Compute the inverse frequencies
     inv_freq = 1.0 / (
-        theta_base ** (
-            torch.arange(0, head_dimension, 2, dtype = data_type)
-            [: (head_dimension // 2)].float()/ head_dimension
+        theta_base**(
+            torch.arange(0,
+                         head_dimension,
+                         2,
+                         dtype = data_type)[:(head_dimension // 2)].float() /
+            head_dimension
         )
     )
 
     # Generate position indicies
-    positions = torch.arange(
-        context_length,
-        dtype = data_type
-    )
+    positions = torch.arange(context_length, dtype = data_type)
 
     # Compute the angles
     angles = positions.unsqueeze(1) * inv_freq.unsqueeze(0)
@@ -100,7 +100,7 @@ def apply_rope(
     assert head_dimension % 2 == 0, 'Head dimension must be even'
 
     # Split input into first half and second half
-    first_half = input[..., : head_dimension // 2]
+    first_half = input[..., :head_dimension // 2]
     second_half = input[..., head_dimension // 2:]
 
     # Adjust sin and cos shapes

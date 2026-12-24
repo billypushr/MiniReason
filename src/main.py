@@ -51,21 +51,15 @@ def main():
             eos_token_id = tokenizer.eos_token_id
         ):
             token_id = token.squeeze(0).tolist()
-            print(
-                tokenizer.decode(token_id),
-                end = '',
-                flush = True
-            )
+            print(tokenizer.decode(token_id), end = '', flush = True)
             next_token_id = token.squeeze(0)
             generated_ids.append(next_token_id)
 
         end = time.time()
 
         stats = generate_stats(
-            output_token_ids = torch.cat(
-                generated_ids,
-                dim = 0
-            ),
+            output_token_ids = torch.cat(generated_ids,
+                                         dim = 0),
             tokenizer = tokenizer,
             start_time = start,
             end_time = end
@@ -75,8 +69,10 @@ def main():
             '-> Stats: \n'
             f'-> Total generation time: {stats.total_time:.3f} s\n'
             f'-> Token per seconds: {stats.token_per_second:.3f} t/s\n'
-            f'-> Max memory allocated (VRAM): {stats.max_memory_allocated:.3f} GB\n'
+            f'-> Max memory allocated (VRAM): {stats.max_memory_allocated:.3f}'
+            ' GB\n'
         )
+
 
 if __name__ == '__main__':
     main()
