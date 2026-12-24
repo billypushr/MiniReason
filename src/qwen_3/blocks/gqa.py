@@ -162,7 +162,7 @@ class GroupedQueryAttention(nn.Module):
         if self.q_norm:
             queries = self.q_norm(queries)
         if self.k_norm:
-            keys = self.k_norm(queries)
+            new_keys = self.k_norm(new_keys)
 
         # Apply RoPE
         queries = apply_rope(

@@ -4,6 +4,7 @@ from torch import nn
 
 # Internals
 from qwen_3.utils.config import Config
+from src.qwen_3.blocks.kv_cache import KVCache
 from src.qwen_3.blocks.rms_norm import RMSNorm
 from src.qwen_3.blocks.rope import compute_rope_parameters
 from src.qwen_3.blocks.transformer import TransformerBlock
@@ -60,7 +61,7 @@ class Qwen3Model(nn.Module):
     def forward(
         self,
         input: torch.Tensor,
-        cache = None
+        cache: KVCache | None = None
     ):
         # Forward pass
         token_embeddings = self.tok_emb(input)
@@ -123,6 +124,13 @@ class Qwen3Model(nn.Module):
         logits = self.out_head(x.to(self.config.data_type))
 
         return logits
+
+    def __call__(
+        self,
+        input: torch.Tensor,
+        cache: KVCache | None = None
+    ):
+        return self.forward(input = input, cache = cache)
 
 
     def reset_kv_cache(self):

@@ -104,9 +104,9 @@ def apply_rope(
     second_half = input[..., head_dimension // 2:]
 
     # Adjust sin and cos shapes
-    cos = cos[offset:offset + sequence_length, 1].unsqueeze(0).unsqueeze(0)
+    cos = cos[offset:offset + sequence_length, :].unsqueeze(0).unsqueeze(0)
     # Shape: (1, 1, sequence_length, head_dimension)
-    sin = sin[offset:offset + sequence_length, 1].unsqueeze(0).unsqueeze(0)
+    sin = sin[offset:offset + sequence_length, :].unsqueeze(0).unsqueeze(0)
 
     # Apply the rotary transformation
     rotated = torch.cat((-second_half, first_half), dim = -1)

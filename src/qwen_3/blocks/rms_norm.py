@@ -30,7 +30,7 @@ class RMSNorm(nn.Module):
             x = x.to(torch.float32)
 
         variance = x.pow(2).mean(dim = -1, keepdim = True)
-        norm_x = x * torch.sqrt(variance + self.eps)
+        norm_x = x * torch.rsqrt(variance + self.eps)
         norm_x = norm_x * self.scale
 
         if self.shift is not None:
