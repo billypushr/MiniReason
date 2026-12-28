@@ -1,27 +1,10 @@
 # Externals
-from pathlib import Path
-
 import torch
 from pydantic import StrictBool
 
 # Internals
 from qwen_3.model import Qwen3Model
-from qwen_3.utils.config import Config
 from src.qwen_3.blocks.kv_cache import KVCache
-
-
-def load_model(model_file: Path, device: torch.device) -> Qwen3Model:
-    model = Qwen3Model(config = Config())
-    model.load_state_dict(state_dict = torch.load(f = model_file))
-    return model.to(device)
-
-
-def compile_model(model: Qwen3Model):
-    major, minor = map(int, torch.__version__.split('.')[:2])
-    if (major, minor) >= (2, 8):
-        torch._dynamo.config.allow_unspec_int_on_nn_module = True
-
-    return torch.compile(model)
 
 
 def run_inference(

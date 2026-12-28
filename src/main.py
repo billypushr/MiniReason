@@ -6,9 +6,9 @@ import torch
 
 # Internals
 from helpers.device import get_device
+from helpers.loading import load_model_and_tokenizer
 from helpers.stats import generate_stats
-from inference import compile_model, load_model
-from qwen_3.blocks.tokenizer import Qwen3Tokenizer
+from src.qwen_3.utils.config import Config
 from stream import stream_model
 
 # Constants
@@ -19,11 +19,16 @@ DEVICE = get_device()
 
 
 def main():
-    tokenizer = Qwen3Tokenizer(tokenizer_path = TOKENIZER_FILE_PATH)
-    model = load_model(
-        model_file = MODEL_FILE,
-        device = DEVICE,
+
+    device = get_device()
+    compiled_model, tokenizer = load_model_and_tokenizer(
+        kind = 'reasoning',
+        config = Config(),
+        device = device,
+        apply_model_compilation = True,
     )
+    print(compiled_model)
+    print(tokenizer)
 
     prompt = 'Write a short essay about large language models.'
 
@@ -33,9 +38,6 @@ def main():
     ).unsqueeze(0)
 
     max_new_tokens = 512
-
-    print('-> Compiling the model...\n')
-    compiled_model = compile_model(model)
 
     print(f'\n-> Input: {prompt}\n')
     print('-> Output: \n')
