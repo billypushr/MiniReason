@@ -16,28 +16,24 @@ WEIGHTS_PATH = 'weights'
 MODEL_FILE = Path(WEIGHTS_PATH) / 'qwen3-0.6B-base.pth'
 TOKENIZER_FILE_PATH = Path(WEIGHTS_PATH) / 'tokenizer-base.json'
 DEVICE = get_device()
+CONFIG = Config()
+MODEL_KIND = 'reasoning'
+MAX_NEW_TOKENS = 512
 
 
 def main():
-
-    device = get_device()
     compiled_model, tokenizer = load_model_and_tokenizer(
-        kind = 'reasoning',
-        config = Config(),
-        device = device,
+        kind = MODEL_KIND,
+        config = CONFIG,
+        device = DEVICE,
         apply_model_compilation = True,
     )
-    print(compiled_model)
-    print(tokenizer)
 
     prompt = 'Write a short essay about large language models.'
-
     input_token_ids_tensor = torch.tensor(
         tokenizer.encode(prompt),
         device = DEVICE
     ).unsqueeze(0)
-
-    max_new_tokens = 512
 
     print(f'\n-> Input: {prompt}\n')
     print('-> Output: \n')
@@ -48,7 +44,7 @@ def main():
         for token in stream_model(
             model = compiled_model,  # type: ignore
             token_ids = input_token_ids_tensor,
-            max_new_tokens = max_new_tokens,
+            max_new_tokens = MAX_NEW_TOKENS,
             enable_kv_caching = True,
             eos_token_id = tokenizer.eos_token_id
         ):
