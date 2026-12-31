@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "green>=4.0.2",
     "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "requests>=2.34.2",

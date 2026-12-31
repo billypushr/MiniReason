@@ -32,7 +32,7 @@ def main():
         tokenizer = tokenizer,
         device = DEVICE,
         max_new_tokens = MAX_NEW_TOKENS,
-        verbose = True,
+        verbose = False,
     )
 
 

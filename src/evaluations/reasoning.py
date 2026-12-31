@@ -5,7 +5,9 @@ import torch
 from pydantic import StrictBool, StrictInt, StrictStr
 
 # Internals
+from evaluations.extraction import extract_final_candidate
 from evaluations.models import EvaluationCase, EvaluationResult
+from evaluations.normalization import normalize_text
 from generation.invokation import invoke_model
 from qwen_3.blocks.tokenizer import Qwen3Tokenizer
 
@@ -31,12 +33,13 @@ def load_validated_eval(case: Path) -> EvaluationCase:
         return validated_case
 
 
+# TODO: This helper should bot sit here, it's more general purpose
+# and can be used in different places a lot.
 def convert_prompt_to_tensor(
     tokenizer: Qwen3Tokenizer,
     device: torch.device,
     prompt: StrictStr
 ) -> torch.Tensor:
-
     return torch.tensor(
         data = tokenizer.encode(prompt),
         device = device
@@ -69,6 +72,7 @@ def run_evaluation_suit(
             max_new_tokens = max_new_tokens,
             verbose = verbose
         )
+        print(normalize_text(extract_final_candidate(response)))
         results.update(
             {
                 case.name: EvaluationResult(
