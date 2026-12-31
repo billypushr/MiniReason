@@ -38,3 +38,16 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # from evaluations.extraction import extract_final_candidate
+    # from evaluations.normalization import normalize_text
+    # from evaluations.verification import sympy_parser
+    #
+    # print(
+    #     sympy_parser(
+    #         normalize_text(
+    #             extract_final_candidate(
+    #                 '28/6'
+    #             )
+    #         )
+    #     )
+    # )

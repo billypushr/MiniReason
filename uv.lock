@@ -772,6 +772,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
     { name = "requests" },
+    { name = "sympy" },
     { name = "tokenizers" },
     { name = "torch" },
 ]
@@ -789,6 +790,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "requests", specifier = ">=2.34.2" },
+    { name = "sympy", specifier = ">=1.14.0" },
     { name = "tokenizers", specifier = ">=1.0.0" },
     { name = "torch", specifier = ">=2.15.0" },
 ]

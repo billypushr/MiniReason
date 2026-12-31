@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "requests>=2.34.2",
+    "sympy>=1.14.0",
     "tokenizers>=1.0.0",
     "torch>=2.15.0",
 ]
