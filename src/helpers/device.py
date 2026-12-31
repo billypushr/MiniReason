@@ -6,7 +6,7 @@ from pydantic import StrictBool
 def get_device(enable_tensor_cores: StrictBool = True) -> torch.device:
     if torch.cuda.is_available():
         device = torch.device('cuda')
-        print(f'-> Using NVIDIA CUDA GPU: {torch.cuda.get_device_name(0)}')
+        print(f'➜ Using NVIDIA CUDA GPU: {torch.cuda.get_device_name(0)}')
 
         if enable_tensor_cores:
             major, minor = map(int, torch.__version__.split('.')[:2])
@@ -19,14 +19,14 @@ def get_device(enable_tensor_cores: StrictBool = True) -> torch.device:
 
     elif torch.backends.mps.is_available():
         device = torch.device('mps')
-        print('-> Using Apple silicon GPU (MPS)')
+        print('➜ Using Apple silicon GPU (MPS)')
 
     elif torch.xpu.is_available():
         device = torch.device('mps')
-        print(f'-> Using Intel GPU: {torch.xpu.get_device_name(0)}')
+        print(f'➜ Using Intel GPU: {torch.xpu.get_device_name(0)}')
 
     else:
         device = torch.device('cpu')
-        print('-> Using CPU')
+        print('➜ Using CPU')
 
     return device

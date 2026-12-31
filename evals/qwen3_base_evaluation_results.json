@@ -1,0 +1,71 @@
+{
+    "details": {
+        "model": "base",
+        "reasoning_score": 0.0,
+        "number_of_problems": 10,
+        "number_of_correct_answers": 0,
+        "number_of_wrong_answers": 10
+    },
+    "results": [
+        {
+            "is_correct": false,
+            "ground_truth": "\\left( 3, \\frac{\\pi}{2} \\right)",
+            "predicted": "(3, \\frac{\\pi}{3})",
+            "unique_id": "test/precalculus/807.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "p - q",
+            "predicted": "p + q",
+            "unique_id": "test/intermediate_algebra/1994.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "\\frac{14}{3}",
+            "predicted": "1",
+            "unique_id": "test/algebra/2584.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "9",
+            "predicted": "</answer>",
+            "unique_id": "test/number_theory/572.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "\\text{Evelyn}",
+            "predicted": "</result>",
+            "unique_id": "test/algebra/1349.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "42",
+            "predicted": "126",
+            "unique_id": "test/prealgebra/1622.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "27",
+            "predicted": "</answer>",
+            "unique_id": "test/number_theory/515.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "90^\\circ",
+            "predicted": "135",
+            "unique_id": "test/precalculus/927.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "3\\sqrt{13}",
+            "predicted": "<write>\n\n</write>",
+            "unique_id": "test/algebra/2036.json"
+        },
+        {
+            "is_correct": false,
+            "ground_truth": "4",
+            "predicted": "144",
+            "unique_id": "test/prealgebra/1139.json"
+        }
+    ]
+}

@@ -30,7 +30,7 @@ class GradeAnswerTestSuite(unittest.TestCase):
         ]
         # yapf: enable
 
-    def test_grade_answer_handles_tuple_expression(self):
+    def test_grade_answer_handles_different_formats_correctly(self):
         for name, ground_truth, fake_response, expected in self.checks:
             # Act
             actual = grade_answer(ground_truth, fake_response)
