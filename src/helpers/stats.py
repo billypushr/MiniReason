@@ -5,7 +5,7 @@ import torch
 from pydantic import StrictFloat
 
 # Internals
-from src.qwen_3.blocks.tokenizer import Qwen3Tokenizer
+from qwen_3.blocks.tokenizer import Qwen3Tokenizer
 
 
 class Stats(NamedTuple):

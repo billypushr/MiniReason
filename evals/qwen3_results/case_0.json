@@ -1,0 +1,4 @@
+{
+    "index": 0,
+    "result": "</solution>\nTo find the value of \\( a^2 + b^2 \\) given that \\( a + b = 3 \\) and \\( ab = \\frac{13}{6} \\), we can use the following algebraic identity:\n\n\\[\na^2 + b^2 = (a + b)^2 - 2ab\n\\]\n\n**Step-by-Step Solution:**\n\n1. **Substitute the given values into the identity:**\n\n   \\[\n   a^2 + b^2 = (3)^2 - 2 \\left( \\frac{13}{6} \\right)\n   \\]\n\n2. **Calculate \\( (3)^2 \\):**\n\n   \\[\n   (3)^2 = 9\n   \\]\n\n3. **Calculate \\( 2 \\times \\frac{13}{6} \\):**\n\n   \\[\n   2 \\times \\frac{13}{6} = \\frac{26}{6} = \\frac{13}{3}\n   \\]\n\n4. **Subtract the second result from the first:**\n\n   \\[\n   a^2 + b^2 = 9 - \\frac{13}{3}\n   \\]\n\n5. **Convert 9 to a fraction with a denominator of 3:**\n\n   \\[\n   9 = \\frac{27}{3}\n   \\]\n\n6. **Subtract the fractions:**\n\n   \\[\n   a^2 + b^2 = \\frac{27}{3} - \\frac{13}{3} = \\frac{14}{3}\n   \\]\n\n**Final Answer:**\n\n\\[\n\\boxed{\\dfrac{14}{3}}\n\\]"
+}

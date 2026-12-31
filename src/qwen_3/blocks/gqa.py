@@ -4,8 +4,8 @@ from pydantic import StrictBool, StrictInt
 from torch import nn
 
 # Internals
-from src.qwen_3.blocks.rms_norm import RMSNorm
-from src.qwen_3.blocks.rope import apply_rope
+from qwen_3.blocks.rms_norm import RMSNorm
+from qwen_3.blocks.rope import apply_rope
 
 
 class GroupedQueryAttention(nn.Module):

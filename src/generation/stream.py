@@ -3,9 +3,9 @@ import torch
 from pydantic import StrictBool, StrictInt
 
 # Internals
-from src.inference import run_inference
-from src.qwen_3.blocks.kv_cache import KVCache
-from src.qwen_3.model import Qwen3Model
+from generation.inference import run_inference
+from qwen_3.blocks.kv_cache import KVCache
+from qwen_3.model import Qwen3Model
 
 
 def resolve_kv_cache(
